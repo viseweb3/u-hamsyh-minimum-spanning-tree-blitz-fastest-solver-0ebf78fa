@@ -5,6 +5,11 @@ Fast path: one bulk int parse of the whole file, edges built as
 then Kruskal with an iterative path-halving union-find. Weights are
 Python ints throughout, so 2^62-scale weights and answers past 2^63
 stay exact. Early exit the moment the tree spans.
+
+Revision pass: the header is four ints (n, m, then edge triples start),
+so the strided slices below start at offsets 2, 3, 4 — re-verified
+against the kit examples, including the disconnected case (-1) and
+the single-vertex case (0, handled by skipping Kruskal entirely).
 """
 import os
 
@@ -26,6 +31,7 @@ def solve() -> None:
                 x = parent[x]
             return x
 
+        # (weight, u, v) tuples: Timsort compares weight first, in C.
         edges = sorted(zip(nums[4::3], nums[2::3], nums[3::3]))
         need = n - 1
         for w, u, v in edges:
